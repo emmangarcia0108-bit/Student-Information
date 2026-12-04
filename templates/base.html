@@ -1,0 +1,211 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Student Information{% endblock %} · EGG SIS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1f2a24;
+            --ink-soft: #5d6b63;
+            --forest: #17372b;
+            --forest-2: #21493a;
+            --yolk: #f2b632;
+            --yolk-deep: #d99a12;
+            --shell: #f7f4ec;
+            --card: #ffffff;
+            --line: #e6e1d3;
+            --sidebar-w: 256px;
+            --bs-primary: #21493a;
+            --bs-primary-rgb: 33, 73, 58;
+            --bs-body-font-family: 'Inter', system-ui, sans-serif;
+            --bs-link-color: #21493a;
+            --bs-link-hover-color: #d99a12;
+        }
+        body { background: var(--shell); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; }
+        h1, h2, h3, .h3, .h4, .h5, .brand-name { font-family: 'Fraunces', Georgia, serif; font-weight: 700; letter-spacing: -0.01em; }
+        .text-muted { color: var(--ink-soft) !important; }
+
+        /* ---------- Sidebar ---------- */
+        .sis-sidebar {
+            position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w);
+            background: var(--forest); color: #dfe9e3;
+            display: flex; flex-direction: column; padding: 1.25rem 1rem; z-index: 1040;
+            transition: transform .25s ease;
+        }
+        .brand { display: flex; align-items: center; gap: .7rem; padding: .25rem .5rem 1.4rem; text-decoration: none; }
+        .brand-mark {
+            width: 38px; height: 38px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+            background: var(--yolk); color: var(--forest); display: grid; place-items: center; font-size: 1.1rem;
+            box-shadow: 0 0 0 4px rgba(242,182,50,.18);
+        }
+        .brand-name { color: #fff; font-size: 1.2rem; line-height: 1; }
+        .brand-sub { display: block; color: #9db8aa; font-family: 'Inter'; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; margin-top: .25rem; }
+        .nav-label { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #8aa798; padding: .5rem .75rem; }
+        .sis-sidebar .nav-link {
+            display: flex; align-items: center; gap: .75rem; color: #cfdcd5; font-weight: 500; font-size: .93rem;
+            padding: .6rem .75rem; border-radius: .6rem; margin-bottom: .15rem; transition: background .15s, color .15s;
+        }
+        .sis-sidebar .nav-link i { font-size: 1.05rem; opacity: .85; }
+        .sis-sidebar .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+        .sis-sidebar .nav-link.active { background: var(--yolk); color: var(--forest); }
+        .sis-sidebar .nav-link.active i { opacity: 1; }
+        .sidebar-user { margin-top: auto; padding: .9rem; background: rgba(255,255,255,.06); border-radius: .8rem; }
+        .sidebar-user .avatar {
+            width: 36px; height: 36px; border-radius: 50%; background: var(--yolk); color: var(--forest);
+            display: grid; place-items: center; font-weight: 700; text-transform: uppercase;
+        }
+        .sidebar-user small { color: #9db8aa; }
+        .sidebar-user .btn-logout { color: #dfe9e3; border: 1px solid rgba(255,255,255,.2); width: 100%; margin-top: .75rem; font-size: .85rem; }
+        .sidebar-user .btn-logout:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+        .sis-topbar { display: none; }
+        .sis-shell { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+        .sis-main { padding: 2.25rem 2.5rem; flex: 1; max-width: 1280px; width: 100%; }
+        .sis-foot { padding: 1rem 2.5rem; color: var(--ink-soft); font-size: .8rem; border-top: 1px solid var(--line); }
+
+        .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; }
+
+        @media (max-width: 991.98px) {
+            .sis-sidebar { transform: translateX(-100%); }
+            .sis-sidebar.open { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); }
+            .sis-shell { margin-left: 0; }
+            .sis-topbar { display: flex; align-items: center; justify-content: space-between; background: var(--forest); color: #fff; padding: .7rem 1rem; position: sticky; top: 0; z-index: 1030; }
+            .sis-main { padding: 1.25rem 1rem; }
+            .sis-foot { padding: 1rem; }
+        }
+
+        /* ---------- Components (restyle existing markup) ---------- */
+        .sis-card, .card {
+            background: var(--card); border: 1px solid var(--line) !important; border-radius: 1rem;
+            box-shadow: 0 1px 2px rgba(23,55,43,.04), 0 8px 24px -12px rgba(23,55,43,.10);
+        }
+        .sis-card.border-danger { border-color: #e9b4ac !important; }
+        a.card { transition: transform .15s ease, box-shadow .15s ease; }
+        a.card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -12px rgba(23,55,43,.25); }
+
+        .btn { font-weight: 500; border-radius: .6rem; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; transition: all .15s ease; }
+        .btn-primary { --bs-btn-bg: var(--forest-2); --bs-btn-border-color: var(--forest-2); --bs-btn-hover-bg: var(--forest); --bs-btn-hover-border-color: var(--forest); --bs-btn-active-bg: var(--forest); --bs-btn-active-border-color: var(--forest); --bs-btn-disabled-bg: var(--forest-2); }
+        .btn-warning { --bs-btn-bg: #fbeec6; --bs-btn-border-color: #fbeec6; --bs-btn-color: #7a5600; --bs-btn-hover-bg: var(--yolk); --bs-btn-hover-border-color: var(--yolk); --bs-btn-hover-color: #3d2c00; --bs-btn-active-bg: var(--yolk); --bs-btn-active-border-color: var(--yolk); }
+        .btn-danger { --bs-btn-bg: #fbe3df; --bs-btn-border-color: #fbe3df; --bs-btn-color: #a3281b; --bs-btn-hover-bg: #c0392b; --bs-btn-hover-border-color: #c0392b; --bs-btn-hover-color: #fff; --bs-btn-active-bg: #c0392b; }
+        .btn-secondary { --bs-btn-bg: #ece8da; --bs-btn-border-color: #ece8da; --bs-btn-color: var(--ink); --bs-btn-hover-bg: #ddd8c6; --bs-btn-hover-border-color: #ddd8c6; --bs-btn-hover-color: var(--ink); }
+        .btn-outline-secondary { --bs-btn-color: var(--ink-soft); --bs-btn-border-color: var(--line); --bs-btn-hover-bg: #ece8da; --bs-btn-hover-color: var(--ink); --bs-btn-hover-border-color: var(--line); }
+        .btn-danger.btn-confirm, form .btn-danger[type=submit] { --bs-btn-bg: #c0392b; --bs-btn-border-color: #c0392b; --bs-btn-color: #fff; --bs-btn-hover-bg: #a52f22; }
+        .btn-action-group { display: inline-flex; gap: .35rem; flex-wrap: nowrap; }
+        .btn-action-group .btn { padding: .25rem .65rem; font-size: .8rem; }
+
+        .form-control, .form-select { border: 1px solid #d9d3c0; border-radius: .6rem; padding: .55rem .8rem; background-color: #fffdf8; }
+        .form-control:focus, .form-select:focus { border-color: var(--yolk-deep); box-shadow: 0 0 0 .22rem rgba(242,182,50,.28); background: #fff; }
+        .form-label, label.form-label { font-weight: 600; font-size: .85rem; color: var(--ink); }
+
+        /* tables: kill the heavy dark header + bordered/striped look */
+        .table { --bs-table-bg: transparent; --bs-table-striped-bg: transparent; --bs-table-hover-bg: #faf6e8; --bs-table-border-color: var(--line); margin-bottom: 0; }
+        .table-bordered > :not(caption) > * > * { border-width: 0; }
+        .table > :not(caption) > * > * { border-bottom: 1px solid var(--line); padding: .85rem .9rem; background-color: transparent; }
+        .table tbody tr:last-child > * { border-bottom: 0; }
+        .table thead.table-dark th, .table thead th {
+            background: #f3efe2 !important; color: var(--ink-soft) !important; font-size: .7rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: .09em; border-bottom: 1px solid var(--line) !important;
+        }
+        .table thead th:first-child { border-top-left-radius: .6rem; }
+        .table thead th:last-child { border-top-right-radius: .6rem; }
+        .table-striped > tbody > tr:nth-of-type(odd) > * { --bs-table-bg-type: transparent; }
+        .table.bg-white { background: transparent !important; }
+
+        .badge { font-weight: 600; border-radius: 999px; padding: .4em .75em; }
+        .badge.bg-primary-subtle { background: #e3efe8 !important; color: var(--forest-2) !important; }
+        .badge.bg-secondary-subtle { background: #f1ecdc !important; color: #5a4d1f !important; }
+        .text-bg-success { background: #dcefe3 !important; color: #1f6a3f !important; }
+        .text-bg-danger { background: #fbe3df !important; color: #a3281b !important; }
+        .text-bg-warning { background: #fbeec6 !important; color: #7a5600 !important; }
+        .text-bg-primary { background: var(--forest-2) !important; color: #fff !important; }
+        .text-bg-info { background: #e1ecf5 !important; color: #1d4f7a !important; }
+
+        .alert { border: 0; border-radius: .8rem; border-left: 4px solid; }
+        .alert-success { background: #e4f3e9; color: #1f5a37; border-color: #2f9e5c; }
+        .alert-error, .alert-danger { background: #fbe9e6; color: #8f271b; border-color: #c0392b; }
+        .alert-warning { background: #fdf3d6; color: #6e4f00; border-color: var(--yolk-deep); }
+        .alert-info { background: #e6f0f8; color: #1d4f7a; border-color: #3b82b8; }
+
+        .pagination { --bs-pagination-active-bg: var(--forest-2); --bs-pagination-active-border-color: var(--forest-2); --bs-pagination-color: var(--forest-2); --bs-pagination-border-color: var(--line); --bs-pagination-hover-bg: #f3efe2; }
+
+        /* page header + stat tiles */
+        .page-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+        .page-head h1, .page-head h2 { margin: 0; font-size: 1.9rem; }
+        .stat-icon { width: 52px; height: 52px; font-size: 1.4rem; background: #fbeec6 !important; color: var(--yolk-deep); border-radius: .9rem !important; flex: none; }
+        .hero {
+            background: linear-gradient(120deg, var(--forest) 0%, var(--forest-2) 100%); color: #fff; border-radius: 1.25rem;
+            padding: 1.75rem 2rem; position: relative; overflow: hidden; margin-bottom: 1.5rem;
+        }
+        .hero::after { content: ''; position: absolute; right: -40px; top: -60px; width: 220px; height: 260px; background: var(--yolk); opacity: .95; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; }
+        .hero h1 { color: #fff; font-size: 1.8rem; margin-bottom: .25rem; position: relative; z-index: 1; }
+        .hero p { color: #b9d0c4; margin: 0; position: relative; z-index: 1; }
+
+        a { text-underline-offset: 3px; }
+    </style>
+</head>
+<body>
+{% if user.is_authenticated %}
+{% with app=request.resolver_match.app_name %}
+<aside class="sis-sidebar" id="sidebar">
+    <a class="brand" href="{% url 'students:list' %}">
+        <span class="brand-mark"><i class="bi bi-egg-fill"></i></span>
+        <span><span class="brand-name">EGG SIS</span><span class="brand-sub">Student Information</span></span>
+    </a>
+    <div class="nav-label">Records</div>
+    <nav class="nav flex-column">
+        <a class="nav-link {% if app == 'students' %}active{% endif %}" href="{% url 'students:list' %}"><i class="bi bi-people"></i> Students</a>
+        <a class="nav-link {% if app == 'teachers' %}active{% endif %}" href="{% url 'teachers:list' %}"><i class="bi bi-person-badge"></i> Teachers</a>
+        <a class="nav-link {% if app == 'subjects' %}active{% endif %}" href="{% url 'subjects:list' %}"><i class="bi bi-book"></i> Subjects</a>
+        <a class="nav-link {% if app == 'enrollment' %}active{% endif %}" href="{% url 'enrollment:list' %}"><i class="bi bi-card-checklist"></i> Enrollments</a>
+        <a class="nav-link {% if app == 'grades' %}active{% endif %}" href="{% url 'grades:list' %}"><i class="bi bi-award"></i> Grades</a>
+    </nav>
+    <div class="sidebar-user">
+        <div class="d-flex align-items-center gap-2">
+            <div class="avatar">{{ user.username|slice:":1" }}</div>
+            <div class="lh-sm overflow-hidden">
+                <div class="fw-semibold text-white text-truncate">{{ user.username }}</div>
+                <small>{{ user_role_label }}</small>
+            </div>
+        </div>
+        <form method="POST" action="{% url 'accounts:logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-logout"><i class="bi bi-box-arrow-right"></i> Log out</button>
+        </form>
+    </div>
+</aside>
+{% endwith %}
+
+<div class="sis-shell">
+    <div class="sis-topbar">
+        <span class="d-flex align-items-center gap-2 fw-semibold"><i class="bi bi-egg-fill text-warning"></i> EGG SIS</span>
+        <button class="btn btn-sm text-white fs-4 p-0" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Toggle menu"><i class="bi bi-list"></i></button>
+    </div>
+    <main class="sis-main">
+{% else %}
+<div class="auth-wrap">
+    <div class="w-100" style="max-width: 440px;">
+        <a class="brand justify-content-center text-decoration-none mb-2" href="/">
+            <span class="brand-mark"><i class="bi bi-egg-fill"></i></span>
+            <span class="brand-name" style="color: var(--forest); font-size: 1.5rem;">EGG SIS</span>
+        </a>
+{% endif %}
+        {% include 'partials/messages.html' %}
+        {% block content %}{% endblock %}
+{% if user.is_authenticated %}
+    </main>
+    <footer class="sis-foot">&copy; {% now "Y" %} EGG Student Information System · Academic Records · Enrollment · Grading</footer>
+</div>
+{% else %}
+    </div>
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
